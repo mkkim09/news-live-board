@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뉴스 라이브 비교판</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:NSR;font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2) format("woff2")}
+@font-face{font-family:NSR;font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2) format("woff2")}
+@font-face{font-family:NSR;font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2) format("woff2")}
+:root{color-scheme:light dark;--page:light-dark(#eceef3,#0e0f12);--bg:light-dark(#fff,#191b20);--ink:light-dark(#1b1e27,#f2f3f6);--sub:light-dark(#5f6573,#a6acb9);--line:light-dark(#e3e6ed,#31343d);--soft:light-dark(#f3f5f9,#23262d);--a:light-dark(#1d4ee4,#86a8ff);--r:light-dark(#dc1f2b,#ff7378);--at:light-dark(#e8eeff,#1c2747);--rt:light-dark(#ffebec,#3d1e22)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 NSR,"NanumSquareRound","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button,input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:999px;height:40px;padding:0 16px}
+button{cursor:pointer;font-weight:700}button:hover{background:var(--soft)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+a{color:inherit}
+header{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+h1{font-size:22px;font-weight:800;margin:0;line-height:1.2}
+#status{color:var(--sub);font-size:13px;margin-right:auto}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}.seg button{border:0;background:none;height:34px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{width:160px}
+#msg{margin:12px 16px 0;padding:12px 18px;background:var(--rt);border-radius:14px;white-space:pre-line}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#setup{margin:16px 16px 0;padding:20px 22px;background:var(--bg);border-radius:20px;max-width:840px;flex:none}
+#setup h2{margin:0 0 6px;font-size:19px;font-weight:800}#setup ol{margin:8px 0 14px;padding-left:22px}
+#setup form{display:flex;flex-wrap:wrap;gap:8px}#key{flex:1 1 280px}#setup p{margin:0}#setup .note{margin-top:10px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pane{overflow:auto;padding:16px 16px 40px}
+#topics{padding-left:0}
+.lead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:14px;align-items:start}
+.ch,.sheet{background:var(--bg);border-radius:20px;padding:14px}
+.logo{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover;background:var(--soft);display:block}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lead .hd{margin:-14px -14px 14px;padding:14px;border-radius:20px 20px 0 0;background:var(--rt)}.lead .c0 .hd{background:var(--at)}
+.lead .logo{width:52px;height:52px}
+.nm{flex:1}.ch h2{font-size:15px;font-weight:800;margin:0;line-height:1.3}.lead h2{font-size:21px}
+.cnt{color:var(--sub);font-size:13px;line-height:1.3}
+.sum{font-size:15px;font-weight:800;white-space:nowrap}.lead .sum{font-size:26px;line-height:1.2}
+.hot{color:var(--r)}.c0 .hot,.hot.c0{color:var(--a)}
+.none{color:var(--sub);font-size:14px}
+#rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+#rank .card{margin:0;background:var(--bg);border-radius:18px;padding:10px}
+.card{display:block;text-decoration:none;margin-bottom:14px}
+.card.off{opacity:.25}
+.th{position:relative;aspect-ratio:16/9;background:var(--soft);border-radius:12px;overflow:hidden}
+.row .th{border-radius:9px}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.no{position:absolute;left:6px;top:6px;background:#1b1e27;color:#fff;font-weight:800;border-radius:999px;padding:1px 10px;font-size:14px}
+.v{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:6px}
+.v b{font-size:16px;font-weight:800;line-height:1.35}.lead .big .v b{font-size:24px}
+.v span{font-size:13px;color:var(--sub)}
+.t{font-size:14px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.lead .big .t{font-size:16px;font-weight:700}.rest .t{font-size:13px;-webkit-line-clamp:2}
+.lead .row{margin-bottom:10px}.lead .row .t{-webkit-line-clamp:2}
+.row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:10px;align-items:start}.row .v{margin-top:0}
+.rest .row{grid-template-columns:64px minmax(0,1fr);gap:8px;margin-bottom:10px}.rest .row .v b{font-size:14px}
+.card:hover .t{text-decoration:underline}
+.m{color:var(--sub);font-size:13px;margin-top:2px}
+.more{height:auto;padding:5px 14px;font-size:13px;color:var(--sub);background:var(--soft);border:0}
+.siren{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
+.siren .ray{animation:blink 1.1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.15}}
+.big .siren{width:26px;height:26px}td .siren{width:17px;height:17px;margin-left:2px}
+.sheet{padding:18px}
+#topics h2{font-size:22px;font-weight:800;margin:0;line-height:1.25}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}.bar h2{margin-right:auto!important}
+.bar form{display:flex;gap:6px}#add{width:140px}
+table{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;min-width:610px}
+th,td{padding:8px 2px;text-align:center;font-size:13px;line-height:1.3;overflow-wrap:anywhere;border-radius:10px}
+th:first-child,td:first-child{width:23%;text-align:left;padding-left:4px}
+thead th{font-weight:700;vertical-align:top;word-break:keep-all}thead th:first-child{color:var(--sub);vertical-align:bottom}
+thead .logo{margin:0 auto 5px;width:38px;height:38px}
+.first td,.first th{background:var(--soft);vertical-align:middle;font-weight:700;word-break:keep-all}.first th{padding-left:10px!important}
+.first b{display:block;font-weight:800}
+tbody td:not(:first-child){font-weight:700}
+.topic{height:auto;border:0;border-radius:8px;padding:0;background:none!important;text-align:left;font-weight:800;font-size:16px;line-height:1.3;width:100%}
+.topic span{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+tr[data-cmp]:hover .topic{text-decoration:underline}
+.x{height:auto;padding:5px 14px;color:var(--sub);font-size:13px;margin-top:6px}
+.open td{text-align:left!important;width:auto!important;font-weight:400!important;background:var(--soft);padding:12px 14px!important}
+.open a{display:grid;grid-template-columns:24px 84px 84px minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;font-size:14px;text-decoration:none}.open a:hover{text-decoration:underline}
+.open .logo{width:24px;height:24px}.open a b:nth-of-type(2){text-align:right}
+#rulesP{background:var(--soft);border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:14px}
+#rulesT{display:block;width:100%;height:260px;margin:10px 0;padding:12px;font:inherit;line-height:1.7;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;resize:vertical}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:8px;align-items:center}.mv select{height:32px;padding:0 8px;font-size:13px}
+.note{color:var(--sub);font-size:13px;margin:14px 0 0}
+#tip{position:fixed;z-index:9;width:min(540px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:hidden;background:var(--bg);border-radius:22px;padding:18px;box-shadow:0 14px 44px rgb(10 14 30/.32),0 0 0 1px var(--line);pointer-events:none}
+#tip h3{margin:0 0 12px;font-size:18px;font-weight:800;line-height:1.35}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{background:var(--rt);border-radius:16px;padding:12px}.side.c0{background:var(--at)}
+.who{display:flex;align-items:center;gap:9px;font-weight:700;line-height:1.25}.who .logo{width:40px;height:40px}
+.who b{display:flex;align-items:center;gap:5px;font-size:20px;font-weight:800;color:var(--r)}.c0 .who b{color:var(--a)}
+.side .th{margin:10px 0 8px}.tt{font-size:14px;font-weight:700;line-height:1.42;overflow-wrap:anywhere}
+@media(min-width:1101px){body{height:100dvh;display:flex;flex-direction:column}}
+@media(max-width:1100px){main{display:block}#topics{padding-left:16px;padding-top:0}}
+@media(max-width:520px){.lead{gap:10px}.lead .row{grid-template-columns:1fr}.lead .hd{flex-wrap:wrap}.lead .logo{width:40px;height:40px}.lead .sum{width:100%}#tip{padding:12px}.sheet{padding:12px}}
+@media(prefers-reduced-motion:reduce){.siren .ray{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>뉴스 라이브 비교판</h1>
+  <div id="status" role="status"></div>
+  <input id="q" type="search" placeholder="제목 검색" aria-label="제목 검색">
+  <div class="seg" role="group" aria-label="보기 방식">
+    <button id="vCols" type="button">채널별</button><button id="vRank" type="button">시청자순</button>
+  </div>
+  <select id="every" aria-label="갱신 주기"><option value="30">30초마다</option><option value="60">1분마다</option><option value="120">2분마다</option></select>
+  <button id="now" type="button" title="오래 켜둔 라이브까지 포함해 전체를 다시 찾습니다">전체 새로 찾기</button>
+  <button id="cfg" type="button">API 키</button>
+</header>
+<div id="msg" role="alert" hidden></div>
+<section id="setup" hidden>
+  <h2>YouTube API 키를 한 번만 넣어 주세요</h2>
+  <p>시청자수를 유튜브에서 직접 받아오는 데 필요한 무료 키입니다.</p>
+  <ol>
+    <li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud의 YouTube Data API v3 페이지</a>를 열고 <b>사용</b>을 누릅니다. 프로젝트가 없으면 먼저 하나 만듭니다.</li>
+    <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">사용자 인증 정보</a>에서 <b>사용자 인증 정보 만들기 → API 키</b>를 고릅니다.</li>
+    <li>API 제한사항은 YouTube Data API v3만 고르고, 애플리케이션 제한사항은 <b>없음</b>으로 둡니다.</li>
+    <li>만들어진 키를 아래에 붙여넣습니다.</li>
+  </ol>
+  <form id="form"><input id="key" type="password" autocomplete="off" placeholder="AIza…" aria-label="API 키"><button class="main">시작</button><button type="button" id="forget">저장된 키 지우기</button></form>
+  <p class="note">키는 이 브라우저에만 저장되고 구글 외에는 보내지 않습니다.</p>
+</section>
+<main>
+<div class="pane"><div id="cols"><div id="lead" class="lead"></div><div id="rest" class="rest"></div></div><div id="rank" hidden></div></div>
+<section id="topics" class="pane"><div class="sheet">
+  <div class="bar"><h2>지금 시청자가 몰리는 주제</h2><button id="rulesB" class="more" type="button" aria-expanded="false">분류 규칙</button><button id="unhide" class="more" type="button" hidden>숨긴 주제 되돌리기</button>
+  <form id="addF"><input id="add" placeholder="주제 직접 추가" aria-label="주제 직접 추가"><button>추가</button></form></div>
+  <div id="rulesP" hidden>
+    <label for="rulesT"><b>한 줄에 하나씩 "주제: 낱말, 낱말"로 적습니다.</b> 제목에 낱말이 들어 있으면 그 주제로 묶고, 여러 줄에 맞으면 위쪽 줄이 이깁니다.</label>
+    <textarea id="rulesT" spellcheck="false"></textarea>
+    <button id="rulesS" class="main" type="button">저장</button> <button id="rulesR" type="button">처음 규칙으로</button>
+  </div>
+  <div style="overflow-x:auto"><table id="grid"></table></div>
+  <button id="moreT" class="more" type="button" hidden style="margin-top:10px"></button>
+  <p class="note"><span id="lamp"></span> 경고등은 다른 방송사 라이브가 같은 주제의 채널A 라이브보다, 또는 채널A 1위 라이브보다 시청자가 많다는 표시입니다. 같은 주제에서 뒤지는 줄에 마우스를 올리면 섬네일과 제목을 비교합니다.<br>칸의 숫자는 주제별 시청자 합계이고, 한 영상은 한 주제에만 들어갑니다. 24시간 방송은 경고등과 이 표에서 뺐습니다.</p>
+</div></section></main>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+{
+/* 채널을 바꾸려면 이 목록만 고치면 됩니다: [표시 이름, 유튜브 채널 ID] */
+const CH=[
+['채널A','UCfq4V1DAuaojnr2ryvWNysw'],['TV조선','UCWlV3Lz_55UaX4JsMj-z__Q'],['JTBC','UCsU-I-vHLiaMfV_ceaYz5rQ'],
+['MBN','UCG9aFJTZ-lMCHAiO1KJsirg'],['연합뉴스TV','UCTHCOPwqNfZ0uiKOvFyhGwg'],['YTN','UChlgI3UHCOnwUGzWzbJ3H5w'],
+['KBS','UCcQTRi69dsVYHN3exePtZ1A'],['MBC','UCF4Wxdo3inmxP-Y59wXDsFw'],['SBS','UCkinYTS9IHqOEwR1Sze2JTw']];
+/* 위에서부터 이 수만큼을 크게 보여줍니다 */
+const LEAD=2;
+/* 24시간 라이브: 오래전에 시작해 최근 목록에 없으므로 처음부터 확인 */
+const SEED=['6QZ_qc75ihU','aZyD6EPl6KU','q9bM12ucTIY','9gZD-XGL3TE'];
+
+/* 방송사 CI: 유튜브 공식 프로필 이미지. 하루에 한 번 최신 것으로 바꿉니다 */
+let logos=["VCfivftcB-ZY0pYHtSOiA_kTkI9CusOgDz3JLsVRCcDU97MBJxAvPMDTGilyp5S1qOBPtDZWAQ", "AtOfk6Ivk4KYoHNxFu4VOUez9H8d5uN4tNWO95wruz1_cfXWKn_FuEHmXjOl7kaE9MUzieaDuw", "xlEW51OEZy5U90ITbOW-jRwdPm3OxlxOECdSlHFa38P-cQYwY7meJiJlPeulhxgCvwvo1nfkX5c", "q8GqH33y7Zhk89Sy56XNUBvOvthl7MwBsws5PXpPAeaATMtxAbUHbkEP9qVa-TJ99NJE8e246g", "ytc/AIdro_kFqbmXOoxJIaLVQYrJMB8gR8_LTF7Wm1lDpZbCmqhJh3U", "Sd77hfGXNh1K4VgLCnYVrzWVkUKh04N5VDClPweoP-sbaZXzH3llUz2W1N_-Z4RX5_XauYpvSQ", "LIRDgU59ID6x9CqOQQR5TO9WsaenXRWOwD5kj4pwY4mz24hRW6qxIiKZl1JSso-u6auqakRj0g", "ytc/AIdro_nKpBrT7zzqTfdlfUHzw60wMU5KqV-kBmiFjU9dvMI8ePo", "SqFZwlQcqLs4JMZd3lthkg79kCHi68eerNpkkahvEYSPWhm2afUNqFkbMC6J6JJcy9JJ_DzQ8w"].map(x=>'https://yt3.googleusercontent.com/'+x+'=s176-c-k-c0x00ffffff-no-rj');
+/* 시청자가 이 수 이상이면 채널A는 파란색, 다른 방송사는 빨간색으로 강조합니다 */
+const HOT=100;
+
+const $=i=>document.getElementById(i);
+const st={get(k,d){try{return JSON.parse(localStorage.getItem('nlb_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('nlb_'+k,JSON.stringify(v))}catch{}}};
+const LIST_MS=3*60e3, SEARCH_MS=4*3600e3;
+let key=st.get('key',''),view=st.get('view','cols'),every=st.get('every',60);
+let live=[],done=new Set(),lastList=0,lastTick=0,updated=null,busy=false,timer=0,halted=false;
+
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const n=x=>x.toLocaleString('ko-KR');
+const by=(a,b)=>(b.viewers??-1)-(a.viewers??-1);
+function ago(t){const m=Math.max(0,Math.floor((Date.now()-new Date(t))/6e4));return m<1?'방금 시작':m<60?m+'분째':m<1440?Math.floor(m/60)+'시간 '+m%60+'분째':Math.floor(m/1440)+'일째'}
+
+class ApiError extends Error{constructor(reason,fatal,msg){super(msg);this.reason=reason;this.fatal=fatal}}
+async function api(path,params){
+  let r,j;
+  try{r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({...params,key}))}
+  catch{throw new ApiError('network',false,self!==top||!/^(file|https?):$/.test(location.protocol)?'지금은 미리보기 화면이라 유튜브 연결이 막혀 있습니다. 파일을 내려받아 크롬에서 직접 열어 주세요.':'유튜브에 연결하지 못했습니다. 인터넷 연결이나 광고 차단 확장 프로그램을 확인해 주세요. 자동으로 다시 시도합니다. (주소: '+location.protocol+')')}
+  j=await r.json().catch(()=>({}));
+  if(r.ok)return j;
+  const e=j.error||{},why=[e.errors?.[0]?.reason,...(e.details||[]).map(d=>d.reason)].filter(Boolean).join(' ');
+  if(/API_KEY_INVALID|keyInvalid/.test(why))throw new ApiError('key',true,'API 키가 올바르지 않습니다. 키를 다시 확인해 주세요.');
+  if(/SERVICE_DISABLED|accessNotConfigured/.test(why))throw new ApiError('off',true,'이 키의 프로젝트에서 YouTube Data API v3가 꺼져 있습니다. 1번 단계에서 "사용"을 누르고 몇 분 뒤 다시 시작해 주세요.');
+  if(/BLOCKED|ipRefererBlocked/.test(why))throw new ApiError('blocked',true,'키의 제한 설정 때문에 막혔습니다. 애플리케이션 제한사항은 "없음", API 제한사항은 YouTube Data API v3로 바꿔 주세요.');
+  if(/quota|dailyLimit/i.test(why))throw new ApiError('quota',path!=='search','오늘 쓸 수 있는 무료 조회량을 다 썼습니다. 한국시간 오후 4~5시에 다시 채워집니다. 그 뒤 "전체 새로 찾기"를 눌러 주세요.');
+  throw new ApiError(r.status===404?'404':'etc',false,'유튜브가 오류를 돌려줬습니다: '+(e.message||r.status).replace(/<[^>]+>/g,''));
+}
+
+async function recentIds(c){
+  const q=p=>api('playlistItems',{part:'contentDetails',playlistId:p+c.slice(2),maxResults:50});
+  let j;
+  try{j=await q('UULV')}catch(e){if(e.reason!=='404')throw e;j=await q('UU')}
+  return (j.items||[]).map(i=>i.contentDetails.videoId);
+}
+const searchIds=async c=>((await api('search',{part:'id',channelId:c,eventType:'live',type:'video',maxResults:50})).items||[]).map(i=>i.id.videoId);
+
+async function details(ids){
+  const prev=new Map(live.map(v=>[v.id,v])),out=[],parts=[];
+  for(let i=0;i<ids.length;i+=50)parts.push(ids.slice(i,i+50));
+  const res=await Promise.all(parts.map(p=>api('videos',{part:'snippet,liveStreamingDetails',id:p.join(',')})));
+  for(const v of res.flatMap(r=>r.items||[])){
+    const s=v.snippet,c=CH.findIndex(x=>x[1]===s.channelId);
+    if(s.liveBroadcastContent==='none')done.add(v.id);
+    if(s.liveBroadcastContent!=='live'||c<0)continue;
+    const cv=v.liveStreamingDetails?.concurrentViewers,viewers=cv==null?null:+cv,old=prev.get(v.id)?.viewers;
+    out.push({id:v.id,c,title:s.title,viewers,start:v.liveStreamingDetails?.actualStartTime,diff:viewers!=null&&old!=null?viewers-old:0});
+  }
+  return out;
+}
+
+async function tick(full){
+  if(!key||busy)return;
+  busy=true;$('now').disabled=true;lastTick=Date.now();if(full)status('찾는 중…');
+  let warn='';
+  try{
+    let ids=new Set(live.map(v=>v.id));
+    if(full||Date.now()-lastList>=LIST_MS){
+      [...SEED,...st.get('ids',[])].forEach(i=>ids.add(i));
+      const jobs=CH.map(c=>recentIds(c[1]));
+      const deep=full||Date.now()-st.get('searched',0)>=SEARCH_MS;
+      const rs=await Promise.allSettled(jobs),bad=[];
+      rs.forEach((r,i)=>{if(r.status==='fulfilled')r.value.forEach(x=>ids.add(x));else if(r.reason.fatal||r.reason.reason==='network')throw r.reason;else bad.push(CH[i][0])});
+      if(bad.length)warn='이번에 목록을 받지 못한 채널: '+bad.join(', ');
+      if(deep){
+        const ss=await Promise.allSettled(CH.map(c=>searchIds(c[1])));
+        ss.forEach(r=>r.status==='fulfilled'&&r.value.forEach(x=>{ids.add(x);done.delete(x)}));
+        const f=ss.find(r=>r.status==='rejected');
+        if(f)warn+=(warn?'\n':'')+(f.reason.reason==='quota'?'오늘의 전체 검색 횟수를 다 썼습니다. 새 라이브와 시청자수는 계속 갱신됩니다.':'오래된 라이브 검색에 일부 실패했습니다.');
+        st.set('searched',f?Date.now()-SEARCH_MS+30*60e3:Date.now()); /* 실패하면 30분 뒤 재시도 */
+      }
+      ids=new Set([...ids].filter(i=>!done.has(i)));
+      live=await details([...ids]);lastList=Date.now();
+    }else live=await details([...ids]);
+    /* CI는 하루에 한 번만 확인합니다 */
+    if(Date.now()-st.get('logoAt',0)>=864e5){
+      st.set('logoAt',Date.now());
+      try{const j=await api('channels',{part:'snippet',id:CH.map(c=>c[1]).join(','),maxResults:50});
+        st.set('logos',CH.map((c,i)=>(j.items||[]).find(x=>x.id===c[1])?.snippet?.thumbnails?.medium?.url||logos[i]))}catch{}
+      if(st.get('logos',[]).length===CH.length)logos=st.get('logos',logos);
+    }
+    st.set('ids',live.map(v=>v.id));updated=new Date();halted=false;
+    $('setup').hidden=true;say(warn);
+  }catch(e){
+    say(e.message);
+    if(e.fatal){halted=true;if(e.reason!=='quota')$('setup').hidden=false}
+  }
+  busy=false;$('now').disabled=false;draw();plan();
+}
+function plan(){clearTimeout(timer);if(key&&!halted&&!document.hidden)timer=setTimeout(tick,Math.max(0,lastTick+every*1e3-Date.now()))}
+function say(t){$('msg').textContent=t;$('msg').hidden=!t}
+function status(t){$('status').textContent=t}
+
+/* ---- 주제 분석 ----
+   1) 아래 분류 규칙을 위에서부터 차례로 맞춰 보고, 먼저 맞는 주제에 넣습니다
+   2) 규칙에 없는 새 이슈는 제목에서 되풀이되는 낱말로 묶습니다
+   3) 채널A 라이브가 한 주제에 여러 개면 '탄핵 1, 탄핵 2'처럼 나눕니다 */
+const RULES=`YTN 민영화: 방미통위, 방송미디어통신위, YTN 민영화, 유진이엔티
+새해 행사: 새해맞이 행사, 타종, 차량통제
+날씨: 날씨, 한파, 영하, 강추위, 맹추위, 폭설, 눈폭탄, 해돋이, 해넘이, 해맞이, 폭염, 폭우, 장마, 태풍, 미세먼지
+탄핵: 조희대, 김의겸, 임종석, 헌재, 헌법재판소, 대법원장, 탄핵소추, 탄핵심판, 탄핵 규탄, 탄핵 반대, 탄핵 인용, 탄핵 철회, 총학생회, 학생총회
+김정은: 김정은, 북한, 배척, 불량배, 트럼프 좋
+트럼프: 트럼프, 쿠바, 미국, 대만, 타이완, 카스트로, 마두로, 안보리, 이란
+탄핵: 탄핵, 교복 행진, 시국선언, 홍익대, 대학생
+검찰총장: 검찰총장, 이정현
+한준호: 한준호
+이수정: 이수정
+장동혁: 장동혁, 주호영, 대사면
+민주당 내홍: 김민석, 정청래, 최민희, 친청계
+이재명: 이재명, 이 대통령
+국회 본회의: 본회의, 일몰법, 필리버스터, 필버
+증시: 코스피, 코스닥, 증시, 천피
+국민연금: 국민연금`;
+const parseRules=t=>t.split('\n').map(l=>{const i=l.indexOf(':');return i<1?null:[l.slice(0,i).trim(),l.slice(i+1).split(',').map(x=>x.trim()).filter(x=>x.length>1)]}).filter(x=>x&&x[0]&&x[1].length);
+const plain=t=>t.replace(/\s+/g,' ');
+/* 같은 뜻으로 볼 표현 [찾을 말, 바꿀 말] */
+const SAME=[[/(^|[^가-힣])(이|李) ?대통령/g,'$1이재명 '],[/李/g,'이재명 '],[/美/g,'미국 '],[/北/g,'북한 '],[/헌법재판소/g,'헌재'],[/더불어민주당/g,'민주당'],[/국힘/g,'국민의힘'],[/필버/g,'필리버스터'],[/타이완/g,'대만'],[/한국은/g,'한국']];
+/* 주제로 뽑지 않을 말 */
+const STOP=new Set(('죽게 생겼어 떨어진 신차 첫날 새해 연말 연초 이틀째 이틀 한밤 무용지물 사실상 의무 라이브 생중계 생방송 실시간 중계방송 속보 이슈 뉴스 단독 영상 현장 풀영상 다시보기 오늘 내일 어제 올해 새해 지금 현재 이번 다음 마지막 최초 사상 결국 긴급 발칵 사실 자신 신임 현직 후보 후보자 대표 원내대표 대변인 대변인실 의원 장관 대통령 총리 위원장 교수 회장 브리핑 기자회견 기자간담회 간담회 회견 발표 관련 논란 이유 무슨 어떤 우리 모두 정말 진짜 다시 아직 아직도 이제 계속 바로 먼저 가장 매우 더욱 이상 이하 가운데 사이 때문 대해 위해 통해 대한 향해 만에 이후 이전 당시 최근 최신 입장 해명 반박 요구 촉구 거부 공개 비판 직격 분노 폭발 감정 좋은 심상찮은 움직임 분위기 무조건 그대로 그렇게 이렇게 저렇게 어떻게 어디 누가 무엇 뭐가 하나 여러 일제히 시작 진행 진화 근처 인근 대피 가능성 결과 상황 문제 사람 시간 하루 오전 오후 종합 특보 전국 확산 사과 처리 연내 예고 증강 지시 가동 돌입 전격 충격 경악 채널 시청 구독 한국 재판 매서운 사유 보완 인용 앞장선 심상찮 심상찮은 파악 반대 찬성 강화 약화 마무리 배척 규탄 건물 중구 LIVE NEWS News TV PLAY').split(' '));
+const J=['에서는','에서도','으로는','에게는','이라는','에서','에게','까지','부터','으로','이라','측에','측엔','측은','라는','에는','에도','보다','처럼','마저','조차','은','는','이','가','을','를','에','의','도','와','과','로','엔','만','서','측','발'];
+const SURE=new Set(['에서는','에서도','으로는','에게는','이라는','에서','에게','까지','부터','으로','측에','측엔','측은','에는','에도','을','를','는','에','엔']);
+const VERB=/(니다|까진|하는|되는|하던|라며|하고|면서|려고|했던|하게|해서|지만|는데|[^나]다|[가-힣]{2}한)$/;
+const h24=v=>/24시간|뉴스24|ON ?AIR/i.test(v.title)||(v.start&&Date.now()-new Date(v.start)>20*3600e3);
+function words(t){
+  t=t.replace(/\[[^\]]*\]/g,' ').replace(/\d+년 ?\d+월 ?\d+일(\(.\))?/g,' ').replace(/채널A|JTBC ?News|JTBC|MBN ?NEWS|MBN|연합뉴스TV|YonhapnewsTV|YTN|KBS|SBS 실시간 라이브|SBS|MBC[가-힣]*|뉴스낵|뉴스외전/gi,' ');
+  for(const [a,b] of SAME)t=t.replace(a,b);
+  return t.split(/[^가-힣A-Za-z0-9]+/).filter(w=>w.length>1&&!/^\d/.test(w));
+}
+let lastTopic=new Map();const subNo=new Map();
+function analyze(list){
+  const vs=list.filter(v=>!h24(v)).map(v=>({...v,w:words(v.title)})).sort(by);
+  const stems=new Map();                       /* 어간 후보 → 실제로 쓰인 꼴 */
+  const splits=w=>[w,...J.filter(j=>w.endsWith(j)&&w.length-j.length>1).map(j=>w.slice(0,-j.length))];
+  for(const v of vs)for(const w of v.w)for(const s of splits(w))(stems.get(s)||stems.set(s,new Set()).get(s)).add(w);
+  const base=w=>{for(const j of J){if(!w.endsWith(j))continue;const s=w.slice(0,-j.length);if(s.length<2)continue;
+    if(SURE.has(j)||stems.get(s).size>1||(s.length>2&&/^[이가은도와과]$/.test(j)))return s}return w};
+  const hide=new Set(st.get('hide',[])),ok=k=>k.length>1&&!STOP.has(k)&&!hide.has(k)&&!VERB.test(k);
+  const hit=k=>vs.filter(v=>v.w.some(w=>w.startsWith(k)));
+  const sum=a=>a.reduce((t,v)=>t+(v.viewers||0),0);
+  /* 한 영상은 한 주제에만 넣습니다. 시청자가 많고, 제목 앞쪽에 나오고, 채널A와 다른 방송사가 함께 다루는 말을 우선합니다 */
+  const free=new Set(vs),rows=[];
+  const take=(name,a,pin)=>{a.forEach(v=>{free.delete(v);v.topic=name});a.sort(by);
+    rows.push({name,vs:a,pin,sum:sum(a),nch:new Set(a.map(v=>v.c)).size})};
+  /* 직접 옮긴 영상 → 직접 추가한 주제 → 분류 규칙 순서 */
+  const moved=st.get('mv',{}),group=new Map(),into=(k,v)=>{(group.get(k)||group.set(k,[]).get(k)).push(v);free.delete(v)};
+  for(const v of vs)if(moved[v.id])into(moved[v.id],v);
+  for(const k of st.get('pins',[]))take(k,hit(words(k)[0]||k).filter(v=>free.has(v)),true);
+  const rules=parseRules(st.get('rules',RULES));
+  for(const v of [...free]){const t=plain(v.title),q=rules.find(x=>x[1].some(w=>t.includes(w)));if(q)into(q[0],v)}
+  const keys=new Map();
+  for(const v of vs)for(const k of v.k=[...new Set(v.w.map(base))].filter(ok))if(!keys.has(k))keys.set(k,hit(k));
+  for(const [k,a] of keys)keys.set(k,a.filter(v=>free.has(v)));
+  for(const v of vs)v.r=v.k.filter(k=>keys.get(k).length>1);
+  const cand=[...keys].filter(([,a])=>a.length>1);
+  for(;;){
+    let best=null,top=0;
+    const live2=v=>v.r.find(w=>keys.get(w).filter(x=>free.has(x)).length>1);
+    for(const [k,all] of cand){
+      let a=all.filter(v=>free.has(v));if(a.length<2)continue;
+      /* 채널A가 다루지 않는 주제는 제목에서 가장 먼저 나오는 핵심어로만 묶습니다 */
+      if(!a.some(v=>v.c===0))a=a.filter(v=>live2(v)?.startsWith(k));if(!a.length)continue;
+      const chs=new Set(a.map(v=>v.c));
+      const s=a.reduce((t,v)=>{const i=v.r.findIndex(w=>w.startsWith(k));return t+((v.viewers||0)+1)*([1,.6,.35][i]??.2)*(lastTopic.get(v.id)===k?1.25:1)},0)
+        *(chs.size<2?1:chs.has(0)?2.5:1.3)/a.length**.3;
+      if(s>top){top=s;best=[k,a]}
+    }
+    if(!best)break;take(...best);
+  }
+  for(const v of [...free])take(v.r[0]||v.k[0]||'기타',[v]);
+  for(const [k,a] of group){const same=rows.find(x=>x.name===k);if(same){a.push(...same.vs);rows.splice(rows.indexOf(same),1)}take(k,a,same?.pin)}
+  /* 채널A 라이브가 둘 이상인 주제는 채널A 영상마다 한 줄로 나누고, 다른 방송사 영상은 내용이 가장 비슷한 줄에 붙입니다 */
+  const common=new Set(['국회','민주당','국민의힘','이재명','트럼프','조희대','미국']);
+  for(const x of [...rows]){
+    x.fam=x.name;x.famSum=x.sum;
+    const mine=x.vs.filter(v=>v.c===0);if(mine.length<2)continue;
+    mine.sort((a,b)=>(subNo.get(a.id)??99)-(subNo.get(b.id)??99)||by(a,b));
+    const bits=v=>v.k.filter(w=>!common.has(w)&&!w.includes(x.name)&&!x.name.includes(w));
+    const parts=mine.map(v=>[v]),rest=[];
+    for(const v of x.vs){if(v.c===0)continue;
+      const b=bits(v);let bi=-1,bs=0;
+      mine.forEach((m,i)=>{const c=bits(m),sc=b.filter(w=>c.some(y=>y.startsWith(w)||w.startsWith(y))).length+(m.viewers||0)/1e7;if(sc>=1&&sc>bs){bs=sc;bi=i}});
+      (bi<0?rest:parts[bi]).push(v)}
+    rows.splice(rows.indexOf(x),1);
+    parts.forEach((a,i)=>{subNo.set(mine[i].id,i+1);take(x.name+' '+(i+1),a,x.pin);Object.assign(rows.at(-1),{fam:x.name,famSum:x.sum,no:i+1})});
+    if(rest.length){take(x.name+' 그 외',rest,x.pin);Object.assign(rows.at(-1),{fam:x.name,famSum:x.sum,no:99})}
+  }
+  lastTopic=new Map(vs.map(v=>[v.id,v.topic]));
+  /* 채널A가 같은 주제에서 가장 앞선 방송사보다 적으면 비교 대상으로 표시 */
+  for(const r of rows){
+    const by1=CH.map((_,i)=>sum(r.vs.filter(v=>v.c===i))),us=r.vs.find(v=>v.c===0);if(!us)continue;
+    let c=1;by1.forEach((x,i)=>{if(i&&x>by1[c])c=i});
+    if(by1[c]>by1[0])r.cmp={name:r.name,us,them:r.vs.find(v=>v.c===c),a:by1[0],b:by1[c]};
+  }
+  rows.sort((a,b)=>!!b.pin-!!a.pin||b.famSum-a.famSum||(a.fam===b.fam?a.no-b.no:0)||b.sum-a.sum);
+  return{rows,ruled:new Set(rules.map(x=>x[0])),top:CH.map((_,i)=>vs.find(v=>v.c===i))};
+}
+
+/* ---- 마우스를 올리면 뜨는 비교 창 ---- */
+let cmps=new Map(),tipId=null;
+function fill(c){
+  const T=$('tip'),who=CH[c.them.c][0];
+  const side=v=>{const d=el('div','side'+(v.c?'':' c0')),w=el('div','who'),x=el('div'),b=el('b','',num(v)),th=el('div','th'),im=el('img');
+    im.alt='';im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';im.onerror=()=>im.remove();th.append(im);
+    if(v.c)b.append(siren(who+' 시청자가 더 많습니다'));x.append(CH[v.c][0],b);w.append(logo(v.c),x);d.append(w,th,el('div','tt',v.title));
+    if(v.start)d.append(el('div','m',ago(v.start)));return d};
+  const two=el('div','two');two.append(side(c.us),side(c.them));
+  T.replaceChildren(el('h3','',"'"+c.name+"' 주제에서 "+who+'에 '+n(c.b-c.a)+'명 뒤지고 있어요'),two);
+  place();
+}
+let anchor=null;
+function place(){
+  const T=$('tip');if(!anchor)return;T.hidden=false;
+  const r=anchor,w=T.offsetWidth,h=T.offsetHeight,W=innerWidth,H=innerHeight;
+  const x=r.left-w-10>=8?r.left-w-10:r.right+w+10<=W-8?r.right+10:null;
+  T.style.left=(x??Math.max(8,Math.min(r.left,W-w-8)))+'px';
+  T.style.top=(x!=null?Math.max(8,Math.min(r.top-40,H-h-8)):r.bottom+h+8<H?r.bottom+6:Math.max(8,r.top-h-6))+'px';
+}
+function tipOff(){tipId=anchor=null;$('tip').hidden=true}
+function tipOn(e){
+  const t=e.target.closest?.('[data-cmp]'),c=t&&cmps.get(t.dataset.cmp);
+  if(!c){if(tipId)tipOff();return}
+  anchor=t.getBoundingClientRect();
+  if(tipId===c.name){place();return}
+  tipId=c.name;fill(c);
+}
+document.addEventListener('mouseover',tipOn);document.addEventListener('focusin',tipOn);
+document.addEventListener('scroll',tipOff,true);document.addEventListener('keydown',e=>e.key==='Escape'&&tipOff());
+document.documentElement.addEventListener('mouseleave',tipOff);
+
+let alerts=new Map();
+function logo(i){const m=el('img','logo');m.alt='';m.referrerPolicy='no-referrer';m.src=logos[i];m.onerror=()=>m.remove();return m}
+function siren(why){
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','siren');s.setAttribute('role','img');s.setAttribute('aria-label','경고: '+why);
+  s.innerHTML='<title></title><g class="ray" stroke="#ff9f0a" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.5v2.6M3.6 5l1.9 1.8M20.4 5l-1.9 1.8M1.5 12.5h2.4M20.1 12.5h2.4"/></g><path d="M6.2 18v-4.4a5.8 5.8 0 0 1 11.6 0V18z" fill="#ff3340"/><path d="M9.2 14a2.9 2.9 0 0 1 2.4-2.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><rect x="4" y="18" width="16" height="4" rx="1.6" fill="#59606f"/>';
+  s.firstChild.textContent=why;return s;
+}
+const num=v=>v.viewers==null?'비공개':n(v.viewers)+'명',hotc=(x,i)=>(x>=HOT?'hot':'')+(i===0?' c0':'');
+/* 채널A보다 시청자가 많은 다른 방송사 라이브 찾기 */
+function findAlerts(A){
+  const m=new Map(),top=A.top[0];
+  for(const r of A.rows){const us=r.vs.find(v=>v.c===0);
+    for(const v of r.vs){if(!v.c)continue;
+      if(us&&(v.viewers||0)>(us.viewers||0))m.set(v.id,"'"+r.name+"' 주제에서 채널A("+num(us)+')보다 많습니다');
+      else if(top&&(v.viewers||0)>(top.viewers||0))m.set(v.id,'채널A 1위 라이브('+num(top)+')보다 많습니다')}}
+  return m;
+}
+let sel=null,allTopics=false;const opened=new Set();
+function card(v,kind,rank){
+  const a=el('a','card '+kind+(v.c?'':' c0'));a.href='https://www.youtube.com/watch?v='+v.id;a.target='_blank';a.rel='noopener';
+  const cm=v.c===0&&[...cmps.values()].find(c=>c.us.id===v.id);if(cm)a.dataset.cmp=cm.name;else a.title=v.title;
+  if(sel&&!sel.ids.has(v.id))a.classList.add('off');
+  const th=el('div','th'),im=el('img');im.alt='';
+  im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg?t='+Math.floor(Date.now()/3e5);
+  im.onerror=()=>im.remove();th.append(im);if(rank)th.append(el('div','no',rank));
+  const w=el('div','v'),x=el('div');w.append(el('b',hotc(v.viewers,v.c),num(v)));if(alerts.has(v.id))w.append(siren(alerts.get(v.id)));
+  if(v.diff)w.append(el('span',v.diff>0?'up':'dn',(v.diff>0?'▲':'▼')+n(Math.abs(v.diff))));
+  x.append(w,el('div','t',v.title));
+  const m=[rank&&CH[v.c][0],v.start&&ago(v.start)].filter(Boolean).join(' · ');if(m)x.append(el('div','m',m));
+  a.append(th,x);return a;
+}
+function channel(i,L,wait,q){
+  const vs=L.filter(v=>v.c===i),s=el('section',i?'ch':'ch c0'),h=el('div','hd'),main=i<LEAD;
+  const tot=vs.reduce((t,v)=>t+(v.viewers||0),0),nm=el('div','nm'),su=el('div','sum '+hotc(tot,i),wait?'–':n(tot)+'명');
+  nm.append(el('h2','',CH[i][0]),...(main?[]:[su]),el('div','cnt',wait?'연결 전':'라이브 '+vs.length+'개'));h.append(logo(i),nm,...(main?[su]:[]));
+  s.append(h);
+  const few=main?5:3,cut=q||opened.has(i)?vs.length:few;
+  s.append(...(vs.length?vs.slice(0,cut).map((v,k)=>card(v,k?'row':'big')):[el('div','none',wait?'':q?'검색 결과 없음':'라이브 없음')]));
+  if(!q&&vs.length>few){const b=el('button','more',opened.has(i)?'접기':(vs.length-few)+'개 더 보기');b.onclick=()=>{opened.has(i)?opened.delete(i):opened.add(i);draw()};s.append(b)}
+  return s;
+}
+function table(A,wait){
+  const T=$('grid');T.replaceChildren();if(wait)return;
+  const hd=el('tr'),fr=el('tr','first'),H=el('thead'),B=el('tbody');
+  hd.append(el('th','','주제'),...CH.map((c,i)=>{const h=el('th');h.append(logo(i),el('div','',c[0].replace('뉴스TV','뉴스 TV')));return h}));
+  fr.append(el('th','','방송사별 1위 라이브'),...A.top.map((t,i)=>{const d=el('td');if(t){d.title=t.title;d.append(el('div','',t.topic),el('b',hotc(t.viewers,i),n(t.viewers||0)))}else d.textContent='–';return d}));
+  H.append(hd,fr);
+  const show=A.rows.slice(0,allTopics?40:14);
+  const cell=(r,i)=>r.vs.filter(v=>v.c===i).reduce((t,v)=>t+(v.viewers||0),0);
+  const max=Math.max(1,...show.flatMap(r=>CH.map((_,i)=>cell(r,i))));
+  for(const r of show){
+    const id=r.name,on=sel?.id===id,tr=el('tr'),f=el('td'),b=el('button','topic',(r.pin?'★ ':'')+r.name);
+    const sub=el('span','',n(r.sum)+'명 · '+r.nch+'개 방송사');if(r.cmp)tr.dataset.cmp=id;b.append(sub);b.setAttribute('aria-expanded',on);
+    b.onclick=()=>{sel=on?null:{id};draw()};f.append(b);tr.append(f);
+    CH.forEach((_,i)=>{const x=r.vs.some(v=>v.c===i),k=cell(r,i),d=el('td','',x?n(k):''),mine=cell(r,0);
+      const bad=i&&x&&(r.vs.some(v=>v.c===0)&&k>mine?"'"+id+"' 주제에서 채널A("+n(mine)+'명)보다 많습니다':r.vs.filter(v=>v.c===i).map(v=>alerts.get(v.id)).find(Boolean));if(bad)d.append(siren(bad));
+      if(x)d.style.background='color-mix(in srgb,var('+(i?'--r':'--a')+') '+Math.round(6+44*Math.sqrt(k/max))+'%,var(--bg))';tr.append(d)});
+    B.append(tr);
+    if(on){const o=el('tr','open'),d=el('td');d.colSpan=CH.length+1;
+      d.append(...r.vs.map(v=>{const a=el('a');a.href='https://www.youtube.com/watch?v='+v.id;a.target='_blank';a.rel='noopener';const b2=el('b',hotc(v.viewers,v.c),num(v));if(alerts.has(v.id))b2.append(siren(alerts.get(v.id)));a.append(logo(v.c),el('b','',CH[v.c][0]),b2,el('span','',v.title));
+        const w=el('div','mv'),se=el('select');se.setAttribute('aria-label','이 영상의 주제 옮기기');
+        const cur=st.get('mv',{})[v.id];
+        se.append(new Option(cur?'옮김: '+cur:'주제 옮기기',''),...(cur?[new Option('자동 분류로 되돌리기','-')]:[]),...[...new Set([...A.ruled,...A.rows.map(x=>x.fam)])].filter(k=>k!==r.fam).map(k=>new Option(k,k)));
+        se.onchange=()=>{const m=st.get('mv',{});if(se.value==='-')delete m[v.id];else if(se.value)m[v.id]=se.value;st.set('mv',Object.fromEntries(Object.entries(m).slice(-200)));se.blur();sel=null;draw()};
+        w.append(a,se);return w}));
+      if(!r.vs.length)d.append(el('div','none','지금 이 말이 들어간 라이브가 없습니다.'));
+      const ruled=!r.pin&&A.ruled.has(r.fam),x=el('button','x',r.pin?'추가한 주제 지우기':ruled?'분류 규칙 고치기':'이 주제 숨기기');
+      x.onclick=()=>{if(ruled){openRules();return}r.pin?st.set('pins',st.get('pins',[]).filter(k=>k!==r.fam)):st.set('hide',[...st.get('hide',[]),id]);sel=null;draw()};
+      d.append(x);o.append(d);B.append(o)}
+  }
+  T.append(H,B);
+  $('moreT').hidden=A.rows.length<=14;$('moreT').textContent=allTopics?'접기':'주제 더 보기';
+}
+function draw(){
+  const wait=!updated,q=$('q').value.trim().toLowerCase(),L=live.filter(v=>v.title.toLowerCase().includes(q)).sort(by);
+  const A=analyze(live);cmps=new Map(A.rows.filter(r=>r.cmp).map(r=>[r.name,r.cmp]));alerts=findAlerts(A);
+  if(sel){const r=A.rows.find(r=>r.name===sel.id);sel=r?{id:sel.id,ids:new Set(r.vs.map(v=>v.id))}:null}
+  $('lead').replaceChildren(...CH.slice(0,LEAD).map((_,i)=>channel(i,L,wait,q)));
+  $('rest').replaceChildren(...CH.slice(LEAD).map((_,i)=>channel(i+LEAD,L,wait,q)));
+  $('rank').replaceChildren(...(L.length?L.map((v,i)=>card(v,'',i+1)):[el('div','none',wait?'유튜브에 연결되면 라이브가 표시됩니다.':'표시할 라이브가 없습니다.')]));
+  if(!document.activeElement?.matches('#grid select'))table(A,wait);
+  $('unhide').hidden=!st.get('hide',[]).length;
+  $('cols').hidden=view!=='cols';$('rank').hidden=view!=='rank';
+  $('vCols').setAttribute('aria-pressed',view==='cols');$('vRank').setAttribute('aria-pressed',view==='rank');
+  if(!busy)status(wait?'아직 유튜브에 연결되지 않음':'라이브 '+live.length+'개 · '+updated.toLocaleTimeString('ko-KR')+' 기준'+(halted?' · 갱신 멈춤':''));
+}
+$('addF').onsubmit=e=>{e.preventDefault();const k=$('add').value.trim();if(k.length<2)return;st.set('pins',[...new Set([...st.get('pins',[]),k])]);$('add').value='';draw()};
+function openRules(on=true){$('rulesP').hidden=!on;$('rulesB').setAttribute('aria-expanded',on);if(on){$('rulesT').value=st.get('rules',RULES);$('rulesT').focus();$('rulesP').scrollIntoView({block:'nearest'})}}
+$('rulesB').onclick=()=>openRules($('rulesP').hidden);
+$('rulesS').onclick=()=>{const t=$('rulesT').value.trim();st.set('rules',t);sel=null;openRules(false);draw()};
+$('rulesR').onclick=()=>{try{localStorage.removeItem('nlb_rules')}catch{}sel=null;openRules(false);draw()};
+$('unhide').onclick=()=>{st.set('hide',[]);draw()};
+$('moreT').onclick=()=>{allTopics=!allTopics;draw()};
+
+$('vCols').onclick=()=>{st.set('view',view='cols');draw()};
+$('vRank').onclick=()=>{st.set('view',view='rank');draw()};
+$('q').oninput=draw;
+$('every').value=every;$('every').onchange=e=>{st.set('every',every=+e.target.value);plan()};
+$('now').onclick=()=>key?tick(true):($('setup').hidden=false,$('key').focus());
+$('cfg').onclick=()=>{$('setup').hidden=!$('setup').hidden};
+$('form').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(!k||busy)return;st.set('key',key=k);$('key').value='';halted=false;tick(true)};
+$('forget').onclick=()=>{key='';st.set('key','');clearTimeout(timer);live=[];updated=null;say('');$('setup').hidden=false;draw()};
+document.addEventListener('visibilitychange',plan);
+try{localStorage.removeItem('nlb_gem');localStorage.removeItem('nlb_ai')}catch{} /* 예전 버전이 저장한 값 정리 */
+if(st.get('logos',[]).length===CH.length)logos=st.get('logos',logos);
+$('lamp').append(siren('안내'));$('setup').hidden=!!key;draw();if(key)tick();
+}
+</script>
+</body>
+</html>
